@@ -1,0 +1,214 @@
+[
+  {
+    "id": "renameColumn.User.github",
+    "label": "Rename column \"User\".\"github\" to \"githubId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "githubId",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"github\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "github"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"github\" on \"User\""
+        }
+      },
+      {
+        "description": "ensure column \"githubId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "githubId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"githubId\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"github\" to \"githubId\"",
+        "sql": "ALTER TABLE \"public\".\"User\" RENAME COLUMN \"github\" TO \"githubId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"githubId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "githubId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"githubId\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"github\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "github"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"github\" on \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.public.User.User_github_key.rename",
+    "label": "Rename unique constraint \"User_github_key\" to \"User_githubId_key\" on \"User\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "User_githubId_key",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_github_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_github_key",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"User_github_key\" on \"User\""
+        }
+      },
+      {
+        "description": "ensure constraint \"User_githubId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_githubId_key",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_githubId_key\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename unique constraint \"User_github_key\" to \"User_githubId_key\"",
+        "sql": "ALTER TABLE \"public\".\"User\" RENAME CONSTRAINT \"User_github_key\" TO \"User_githubId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"User_githubId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_githubId_key",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"User_githubId_key\" on \"User\""
+        }
+      },
+      {
+        "description": "verify constraint \"User_github_key\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_github_key",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_github_key\" on \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.githubToken",
+    "label": "Add column \"githubToken\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "githubToken",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"githubToken\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "githubToken"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"githubToken\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"githubToken\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"githubToken\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"githubToken\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "githubToken"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"githubToken\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"githubToken\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "githubToken",
+          "text"
+        ]
+      }
+    ]
+  }
+]

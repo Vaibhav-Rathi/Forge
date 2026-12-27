@@ -1,0 +1,99 @@
+[
+  {
+    "id": "dropCheckConstraint.Task.Task_status_check_59859b79",
+    "label": "Drop check constraint \"Task_status_check_59859b79\" on \"Task\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Task_status_check_59859b79",
+        "table": "Task"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Task_status_check_59859b79\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Task_status_check_59859b79",
+          "public",
+          "\"public\".\"Task\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Task_status_check_59859b79\" on \"Task\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Task_status_check_59859b79\"",
+        "sql": "ALTER TABLE \"public\".\"Task\" DROP CONSTRAINT \"Task_status_check_59859b79\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Task_status_check_59859b79\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Task_status_check_59859b79",
+          "public",
+          "\"public\".\"Task\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Task_status_check_59859b79\" on \"Task\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Task.Task_status_check_738e38c2",
+    "label": "Add check constraint \"Task_status_check_738e38c2\" on \"Task\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Task_status_check_738e38c2",
+        "table": "Task"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Task_status_check_738e38c2\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Task_status_check_738e38c2",
+          "public",
+          "\"public\".\"Task\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Task_status_check_738e38c2\" on \"Task\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Task_status_check_738e38c2\"",
+        "sql": "ALTER TABLE \"public\".\"Task\" ADD CONSTRAINT \"Task_status_check_738e38c2\" CHECK (\"status\" IN ('QUEUED', 'RUNNING', 'NEEDS_INPUT', 'COMPLETED', 'FAILED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Task_status_check_738e38c2\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Task_status_check_738e38c2",
+          "public",
+          "\"public\".\"Task\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

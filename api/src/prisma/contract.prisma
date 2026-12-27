@@ -1,0 +1,86 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model User {
+  id              Int                @id @default(autoincrement())
+  email           String             @unique
+  githubId        String?            @unique
+  githubToken     String?
+  name            String?
+  password        String
+  verified        Boolean
+  sessionVersion  Int               @default(0)
+  task            Task[]
+}
+
+model Task{
+  id              Int                @id @default(autoincrement())
+  title           String
+  prompt          String
+  summary         String?
+  repo            String?
+  branch          String?
+  prLink          String?
+  status          Status             @default(QUEUED)
+  messages        Message[]
+  toolCalls       ToolCall[]
+  userId          Int
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Message{
+  id        Int      @id @default(autoincrement())
+  role      Role     
+  content   String
+  createdAt DateTime @default(now())
+  taskId    Int
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model ToolCall{
+  id          Int       @id @default(autoincrement())
+  name        String
+  detail      String
+  output      String?
+  ok          Boolean?
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  taskId      Int
+  task        Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model Otp {
+  id              Int                @id @default(autoincrement())
+  otp             String
+  role            OtpRole
+  email           String
+  expired         DateTime
+  attempts        Int                @default(0)
+  verifies        Boolean            @default(false)
+}
+
+enum OtpRole{
+  @@type("pg/text@1")
+  REGISTER
+  RESET
+}
+
+enum Status{
+  @@type("pg/text@1")
+  QUEUED
+  RUNNING
+  NEEDS_INPUT
+  COMPLETED
+  FAILED
+}
+
+enum Role{
+  @@type("pg/text@1")
+  USER
+  ASSISTANT
+}
+

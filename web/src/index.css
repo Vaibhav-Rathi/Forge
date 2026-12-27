@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/jetbrains-mono';
+
+@theme {
+    --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+    --color-canvas: #09090b;
+    --color-panel: #18181b;
+    --color-card: #27272a;
+    --color-line: #3f3f46;
+    --color-primary: #a78bfa;
+    --color-on-primary: #160b33;
+    --color-accent: #34d399;
+    --color-ink: #fafafa;
+    --color-muted: #a1a1aa;
+    --color-danger: #f87171;
+}
+
+@layer base {
+    html { color-scheme: dark; scrollbar-color: #3f3f46 transparent; }
+    body { @apply bg-canvas text-ink font-sans antialiased; word-spacing: 0.06em; }
+    button, a, summary { @apply cursor-pointer; }
+    h1, h2 { word-spacing: 0.06em; }
+    code, pre { font-variant-ligatures: none; }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
+
+@layer components {
+    .button { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-[#b9a3fc] disabled:cursor-not-allowed disabled:opacity-50; }
+    .button-quiet { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-semibold transition-colors hover:border-muted; }
+    .field { @apply w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 placeholder:text-muted; }
+
+    /* Text written by the agent */
+    .prose { @apply leading-relaxed wrap-anywhere; }
+    .prose > * + * { margin-top: 0.75em; }
+    .prose :is(h1, h2, h3) { @apply font-semibold; }
+    .prose > * + :is(h1, h2, h3) { margin-top: 1.25em; }
+    .prose ul { @apply list-disc pl-5 marker:text-muted; }
+    .prose ol { @apply list-decimal pl-5 marker:text-muted; }
+    .prose a { @apply text-primary underline underline-offset-2; }
+    .prose code { @apply rounded bg-card px-1.5 py-0.5 font-mono text-[0.85em]; }
+    .prose pre { @apply overflow-x-auto rounded-xl border border-line bg-canvas p-4; }
+    .prose pre code { @apply bg-transparent p-0; }
+}
+
+/* Soft violet light at the top of the new task page */
+.aurora { background: radial-gradient(48rem 26rem at 50% -6rem, rgb(167 139 250 / 0.2), rgb(167 139 250 / 0.05) 60%, transparent); }
+
+/* The task box lights up while you type */
+.composer { @apply rounded-2xl border border-line bg-panel transition; }
+.composer:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 4px rgb(167 139 250 / 0.12), 0 24px 60px -24px rgb(167 139 250 / 0.45); }
+
+/* Agent activity */
+.step { animation: step-in 0.35s ease-out both; }
+@keyframes step-in { from { opacity: 0; transform: translateY(6px); } }
+.live { animation: live 1.8s ease-out infinite; }
+@keyframes live { from { box-shadow: 0 0 0 0 rgb(167 139 250 / 0.45); } to { box-shadow: 0 0 0 9px rgb(167 139 250 / 0); } }
+.shimmer { background: linear-gradient(90deg, #a1a1aa 35%, #fafafa 50%, #a1a1aa 65%) 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2.2s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* Placeholder shapes while something loads */
+@layer components { .skeleton { border-radius: 0.5rem; background: linear-gradient(90deg, #27272a 35%, #3f3f46 50%, #27272a 65%) 0 / 250% 100%; animation: shimmer 1.8s linear infinite; } }
+
+/* Landing page */
+.hearth::before { content: ''; @apply absolute inset-x-0 -bottom-40 h-[34rem]; background: radial-gradient(closest-side, rgb(167 139 250 / 0.4), rgb(124 92 230 / 0.14) 60%, transparent); }
+.glow { background: radial-gradient(60% 85% at 50% 100%, rgb(167 139 250 / 0.28), rgb(124 92 230 / 0.1) 55%, transparent 100%); }
+.navbar { box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.6); }
+.navbar::after { content: ''; @apply absolute inset-x-6 -bottom-px h-px; background: linear-gradient(90deg, transparent, var(--color-primary) 35%, var(--color-accent) 65%, transparent); opacity: 0.75; }
+@media (prefers-reduced-motion: no-preference) { html:has(.landing) { scroll-behavior: smooth; } }
+
+/* New lines of code arrive glowing and settle */
+.hot { background: rgb(52 211 153 / 0.08); animation: cool 2.6s ease-out both; }
+@keyframes cool {
+    from { opacity: 0; color: #f3efff; background: rgb(167 139 250 / 0.5); text-shadow: 0 0 14px #a78bfa; }
+    12% { opacity: 1; color: #f3efff; background: rgb(167 139 250 / 0.5); text-shadow: 0 0 14px #a78bfa; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hot, .step, .live { animation: none; }
+    .skeleton { animation: none; background: var(--color-card); }
+    .shimmer { animation: none; background: none; color: var(--color-muted); }
+}

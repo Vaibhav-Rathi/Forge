@@ -1,0 +1,52 @@
+[
+  {
+    "id": "dropColumn.Task.sandboxId",
+    "label": "Drop column \"sandboxId\" from \"Task\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sandboxId",
+        "table": "Task"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sandboxId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Task",
+          "sandboxId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sandboxId\" on \"Task\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"sandboxId\"",
+        "sql": "ALTER TABLE \"public\".\"Task\" DROP COLUMN \"sandboxId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sandboxId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Task",
+          "sandboxId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sandboxId\" on \"Task\""
+        }
+      }
+    ]
+  }
+]
